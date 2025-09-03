@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package collab;
+
+option java_package = "com.common.proto";
+option java_multiple_files = true;
+
+message UpdateCellRequest {
+    string sheet_id = 1;
+    string cell_id = 2;
+    string val = 3;
+    string user_id = 4;
+}
+
+message CreateSheetRequest {
+    string sheet_name = 1;
+    string user_id = 2;
+}
+
+message UpdateEvent {
+    string sheet_id = 1;
+    string cell_id = 2;
+    string val = 3;
+    string user_id = 4;
+    int64 timestamp = 5;
+    Event event = 6;
+}
+
+enum Event {
+    CREATED = 0;
+    UPDATED = 1;
+    DELETED = 2;
+}
+
+message UpdateCellResponse {
+    string sheet_id = 1;
+    string cell_id = 2;
+    string new_val = 3;
+    string updated_by = 4;     // userId of the editor
+    string updated_at = 5;     // ISO8601 timestamp
+    int64 version = 6;         // monotonically increasing version of the sheet/cell
+    bool success = 7;          // true if update applied
+    string user_id = 8;
+}
+
+message CreateSheetResponse {
+    string sheet_id = 1;
+    string sheet_name = 2;
+    string owner_id = 3; //same as creator
+    string created_at = 4; //epoch
+}
+
+service CollaborationService {
+    rpc CreateSheet(CreateSheetRequest) returns (CreateSheetResponse);
+    rpc UpdateCell(UpdateCellRequest) returns (UpdateCellResponse);
+    rpc SteamUpdates(stream UpdateCellRequest) returns (stream UpdateEvent);
+}
